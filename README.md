@@ -18,11 +18,11 @@ package main
 import (
     "time"
 
-    leasedsortedset "github.com/ariadata/leased-sorted-set"
+    leased_sorted_set "github.com/ariadata/leased-sorted-set"
 )
 
 func main() {
-    s := leasedsortedset.New()
+    s := leased_sorted_set.New()
 
     s.Add("task-a", 10)
     s.Add("task-b", 20)
@@ -88,12 +88,12 @@ pool := worker.New(cfg, leased_sorted_set.New(), processor)
 **After**
 
 ```go
-import leasedsortedset "github.com/ariadata/leased-sorted-set"
+import leased_sorted_set "github.com/ariadata/leased-sorted-set"
 
-pool := worker.New(cfg, leasedsortedset.New(), processor)
+pool := worker.New(cfg, leased_sorted_set.New(), processor)
 ```
 
-Update types in constructors from `*leased_sorted_set.Set` to `*leasedsortedset.Set`, then remove the local `internal/leased_sorted_set` folder.
+Update types in constructors from `*leased_sorted_set.Set` to `*leased_sorted_set.Set`, then remove the local `internal/leased_sorted_set` folder.
 
 ### sample-app changes
 
