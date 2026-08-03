@@ -7,7 +7,7 @@ Keys are ordered by `uint64` score. Multiple workers can safely lease, release, 
 ## Install
 
 ```bash
-go get github.com/ariadata/leased-sorted-set@v1.0.0
+go get github.com/ariadata/leased-sorted-set@v1.1.0
 ```
 
 ## Quick start
@@ -97,7 +97,7 @@ Update types in constructors from `*leased_sorted_set.Set` to `*leased_sorted_se
 
 ### sample-app changes
 
-1. `go get github.com/ariadata/leased-sorted-set@v1.0.0`
+1. `go get github.com/ariadata/leased-sorted-set@v1.1.0`
 2. In `main.go` and `internal/worker/pool.go`, swap the import
 3. Delete `internal/leased_sorted_set/`
 
