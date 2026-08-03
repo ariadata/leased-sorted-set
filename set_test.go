@@ -1,6 +1,7 @@
 package leasedsortedset_test
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -138,6 +139,41 @@ func TestPruneAndKeepLast(t *testing.T) {
 	min, ok := s.MinScore()
 	if !ok || min != 40 {
 		t.Fatalf("expected min score 40, got %d", min)
+	}
+}
+
+func TestPruneAndKeepLastHugeKeepIsNoop(t *testing.T) {
+	s := leasedsortedset.New()
+	s.Add("a", 1)
+	s.Add("b", 2)
+
+	s.PruneAndKeepLast(math.MaxUint64)
+
+	if s.Size() != 2 {
+		t.Fatalf("expected size 2, got %d", s.Size())
+	}
+}
+
+func TestPruneAndKeepLastSkipsLeased(t *testing.T) {
+	s := leasedsortedset.New()
+	s.Add("low", 10)
+	s.Add("high", 20)
+	s.LeaseKey("low", time.Minute)
+
+	s.PruneAndKeepLast(1)
+
+	if !s.Has("low") {
+		t.Fatal("leased item should survive pruning")
+	}
+	if s.Size() != 2 {
+		t.Fatalf("expected size 2, got %d", s.Size())
+	}
+
+	s.Release("low")
+	s.PruneAndKeepLast(1)
+
+	if s.Has("low") || s.Size() != 1 {
+		t.Fatalf("expected only high to remain, size=%d", s.Size())
 	}
 }
 

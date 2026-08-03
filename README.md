@@ -55,7 +55,7 @@ func main() {
 | `Renew(key, ttl)` | Extend active lease |
 | `Remove(key)` | Delete permanently |
 | `Available()` | Count of unleased keys |
-| `PruneAndKeepLast(n)` | Drop lowest scores, keep top `n` |
+| `PruneAndKeepLast(n)` | Drop lowest scores, keep top `n` (never removes leased keys) |
 
 See [pkg.go.dev](https://pkg.go.dev/github.com/ariadata/leased-sorted-set) for full docs.
 

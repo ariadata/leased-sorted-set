@@ -329,28 +329,28 @@ func (s *Set) MaxScore() (uint64, bool) {
 	return key.(compositeKey).score, true
 }
 
-// PruneAndKeepLast keeps the last n items (highest scores) and removes all older items.
+// PruneAndKeepLast keeps the last n items (highest scores) and removes older items.
+// Currently-leased items are never removed, so the set may hold more than keep
+// items until those leases expire and a later prune picks them up.
 func (s *Set) PruneAndKeepLast(keep uint64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	totalSize := s.tree.Size()
-	if totalSize <= int(keep) {
+	// Compare in uint64: keep may exceed MaxInt, where int(keep) would wrap negative.
+	if uint64(totalSize) <= keep {
 		return
 	}
 
 	itemsToRemove := totalSize - int(keep)
 
+	now := time.Now()
 	it := s.tree.Iterator()
 	keysToRemove := make([]interface{}, 0, itemsToRemove)
-	count := 0
 
-	for it.Next() {
-		if count < itemsToRemove {
+	for scanned := 0; scanned < itemsToRemove && it.Next(); scanned++ {
+		if !it.Value().(*item).isLeased(now) {
 			keysToRemove = append(keysToRemove, it.Key())
-			count++
-		} else {
-			break
 		}
 	}
 
